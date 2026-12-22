@@ -68,8 +68,11 @@ This writes `metrics.json` and `loan_default_model.joblib`.
 | `metrics.json` | Scores from the latest run |
 | `1. ETL.ipynb` | Earlier Pandas, SQL and PySpark ETL practice; its model section is superseded |
 | `Loan Data Analysis (1).pbix` | Power BI dashboard |
+| `Capstone_Project_1_ Loan Analysis & Prediction (1).docx` | Project report |
 
 ## Dashboard
+
+The dashboard uses the 98,187 loans left after rows with blanks were dropped, so it shows non-default loans only. Rebuilding it on the full dataset is a next step.
 
 ![Power BI Dashboard](https://github.com/ismail-hasan-tanjer/loan-default-prediction/blob/main/Capstone_Project_Loan_Default%20project_page-0001%20(2).jpg)
 
