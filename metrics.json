@@ -1,0 +1,70 @@
+{
+  "rows": 148670,
+  "default_rate": 0.24644514696979888,
+  "best_model": "Gradient Boosting",
+  "threshold": 0.5005803172593507,
+  "features": [
+    "loan_limit",
+    "approv_in_adv",
+    "loan_type",
+    "loan_purpose",
+    "Credit_Worthiness",
+    "open_credit",
+    "business_or_commercial",
+    "loan_amount",
+    "term",
+    "Neg_ammortization",
+    "interest_only",
+    "lump_sum_payment",
+    "construction_type",
+    "occupancy_type",
+    "Secured_by",
+    "total_units",
+    "income",
+    "Credit_Score",
+    "submission_of_application",
+    "Region",
+    "Security_Type"
+  ],
+  "dropped_as_suspicious": {
+    "property_value": "blank -> 100.0% default",
+    "credit_type": "EQUI -> 100.0% default",
+    "LTV": "blank -> 100.0% default"
+  },
+  "cross_validation": {
+    "Baseline": {
+      "roc_auc": 0.49998862770518465,
+      "pr_auc": 0.2464392416248444
+    },
+    "Logistic Regression": {
+      "roc_auc": 0.6752578529859197,
+      "pr_auc": 0.4481414704964247
+    },
+    "Random Forest": {
+      "roc_auc": 0.716302240955897,
+      "pr_auc": 0.5117193601828802
+    },
+    "Gradient Boosting": {
+      "roc_auc": 0.7233662801561497,
+      "pr_auc": 0.5271428149815771
+    }
+  },
+  "test": {
+    "accuracy": 0.6986278334566489,
+    "precision": 0.4220673857020139,
+    "recall": 0.603438864628821,
+    "f1": 0.4967144060657119,
+    "roc_auc": 0.7293037375798435,
+    "pr_auc": 0.5421620736293276,
+    "confusion_matrix": [
+      [
+        16351,
+        6055
+      ],
+      [
+        2906,
+        4422
+      ]
+    ]
+  }
+}
