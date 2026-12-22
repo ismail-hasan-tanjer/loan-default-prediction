@@ -25,6 +25,25 @@ The baseline predicts "no default" for every loan. Its accuracy is higher, yet i
 | Random Forest | 0.716 | 0.512 |
 | **Gradient Boosting** | **0.723** | **0.527** |
 
+Tuning did not help: four other learning rate and tree size settings scored within 0.001 of the default PR-AUC.
+
+![Precision-recall curve on the test set, and the ten most important features](results.png)
+
+Income and loan amount matter most. `Credit_Score` adds almost nothing, and its correlation with default is 0.004, which is hard to believe for real loans.
+
+## Choosing a threshold
+
+The right threshold depends on what each mistake costs. This table shows the cheapest threshold when a missed default costs 1 to 5 times as much as a false alarm, using cross-validated scores on the training data:
+
+| A missed default costs | Threshold | Loans flagged | Defaults caught | Precision |
+|---|---|---|---|---|
+| the same | 0.74 | 7% | 21% | 71% |
+| 2x | 0.61 | 18% | 39% | 54% |
+| 3x | 0.50 | 35% | 60% | 42% |
+| 5x | 0.39 | 58% | 79% | 33% |
+
+The results above use the threshold with the best F1, which is close to the 3x case.
+
 ## Target leakage in this dataset
 
 An earlier version of this project reported an accuracy of 1.00. That result was wrong, for two reasons:
@@ -57,7 +76,7 @@ pip install -r requirements.txt
 python train_model.py path/to/Loan_Default.csv
 ```
 
-This writes `metrics.json` and `loan_default_model.joblib`.
+This writes `metrics.json`, `results.png` and `loan_default_model.joblib`. It takes about three minutes on a laptop.
 
 ## Files
 
@@ -65,7 +84,7 @@ This writes `metrics.json` and `loan_default_model.joblib`.
 |---|---|
 | `train_model.py` | Preprocessing, leakage checks, model comparison and evaluation |
 | `Loan_Default_Model.ipynb` | Walkthrough of the leakage and the results |
-| `metrics.json` | Scores from the latest run |
+| `metrics.json`, `results.png` | Scores and chart from the latest run |
 | `1. ETL.ipynb` | Earlier Pandas, SQL and PySpark ETL practice; its model section is superseded |
 | `Loan Data Analysis (1).pbix` | Power BI dashboard |
 | `Capstone_Project_1_ Loan Analysis & Prediction (1).docx` | Project report |
@@ -79,6 +98,6 @@ The dashboard uses the 98,187 loans left after rows with blanks were dropped, so
 ## Limitations and next steps
 
 - All loans are from 2019, so performance on other years is unknown.
-- At the chosen threshold, more than half of the flagged loans would not default. The threshold should be set from the real cost of each kind of error.
-- Hyperparameters are close to the library defaults; tuning is the next step.
+- At the chosen threshold, more than half of the flagged loans would not default. The table above shows the trade-off; the real costs would have to come from the lender.
+- All 993 loans with `Credit_Worthiness` l2, negative amortization and a 300-month term defaulted. That looks like an artifact of how the data was made, and it accounts for much of the near-perfect precision at the left of the curve. Without them, the test PR-AUC is 0.515 instead of 0.542.
 - Real-time scoring with Kafka and a Databricks pipeline are planned, not implemented.

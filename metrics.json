@@ -66,5 +66,58 @@
         4422
       ]
     ]
+  },
+  "thresholds_by_cost": [
+    {
+      "cost_ratio": 1,
+      "threshold": 0.74,
+      "flagged": 0.07364464922311159,
+      "recall": 0.21350346286377128,
+      "precision": 0.7144651215892225
+    },
+    {
+      "cost_ratio": 2,
+      "threshold": 0.61,
+      "flagged": 0.17927288625815566,
+      "recall": 0.38975128791238783,
+      "precision": 0.535784635587656
+    },
+    {
+      "cost_ratio": 3,
+      "threshold": 0.5,
+      "flagged": 0.35347581892782676,
+      "recall": 0.5998089454471017,
+      "precision": 0.4181870079208392
+    },
+    {
+      "cost_ratio": 5,
+      "threshold": 0.39,
+      "flagged": 0.5814135333288492,
+      "recall": 0.7901129268875167,
+      "precision": 0.3349047736113722
+    }
+  ],
+  "feature_importance": {
+    "income": 0.16622846996776436,
+    "loan_amount": 0.11266922085617818,
+    "Neg_ammortization": 0.09005348763231061,
+    "lump_sum_payment": 0.08145951411944183,
+    "loan_purpose": 0.03980479945497682,
+    "approv_in_adv": 0.0380338592613416,
+    "submission_of_application": 0.03776533529289781,
+    "loan_type": 0.033864790324369266,
+    "Credit_Worthiness": 0.02875847675607073,
+    "term": 0.013198297247922453,
+    "interest_only": 0.008364923831487969,
+    "loan_limit": 0.008130353784761634,
+    "occupancy_type": 0.007058125830458039,
+    "construction_type": 0.0035640711631273357,
+    "Region": 0.0018707290835201951,
+    "total_units": 0.0017830399013444077,
+    "Credit_Score": 0.00018680634279732988,
+    "Security_Type": 0.0,
+    "Secured_by": 0.0,
+    "business_or_commercial": -0.00018178356482803081,
+    "open_credit": -0.00023863226792226745
   }
 }

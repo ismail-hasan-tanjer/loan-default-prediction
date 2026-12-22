@@ -9,12 +9,14 @@ import json
 import sys
 
 import joblib
+import matplotlib
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
+from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
@@ -29,6 +31,9 @@ from sklearn.metrics import (
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
 
 SEED = 42
 TARGET = "Status"  # 1 = default, 0 = non-default
@@ -79,6 +84,52 @@ def best_f1_threshold(y_true, scores):
     precision, recall, thresholds = precision_recall_curve(y_true, scores)
     f1 = 2 * precision * recall / np.maximum(precision + recall, 1e-12)
     return float(thresholds[np.argmax(f1[:-1])])
+
+
+def thresholds_by_cost(y_true, scores, ratios=(1, 2, 3, 5)):
+    """Cheapest threshold when a missed default costs `ratio` times a false alarm."""
+    candidates = np.linspace(0.02, 0.98, 97)
+    missed = np.array([((scores < t) & (y_true == 1)).sum() for t in candidates])
+    alarms = np.array([((scores >= t) & (y_true == 0)).sum() for t in candidates])
+    rows = []
+    for ratio in ratios:
+        threshold = float(candidates[np.argmin(ratio * missed + alarms)])
+        flagged = scores >= threshold
+        rows.append({
+            "cost_ratio": ratio, "threshold": round(threshold, 2),
+            "flagged": float(flagged.mean()),
+            "recall": recall_score(y_true, flagged),
+            "precision": precision_score(y_true, flagged, zero_division=0),
+        })
+    return rows
+
+
+def feature_importance(pipeline, X, y, rows=10_000):
+    """Drop in PR-AUC when one column is shuffled, measured on a sample of the test set."""
+    sample = X.sample(min(rows, len(X)), random_state=SEED)
+    result = permutation_importance(pipeline, sample, y.loc[sample.index], n_repeats=5,
+                                    scoring="average_precision", random_state=SEED)
+    order = np.argsort(result.importances_mean)[::-1]
+    return {X.columns[i]: float(result.importances_mean[i]) for i in order}
+
+
+def save_chart(y_true, scores, test, importance, path="results.png"):
+    fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4.5), layout="constrained")
+    precision, recall, _ = precision_recall_curve(y_true, scores)
+    left.plot(recall, precision, color="#1d4ed8", label=f"Gradient Boosting (PR-AUC {test['pr_auc']:.3f})")
+    left.axhline(y_true.mean(), color="#64748b", linestyle="--", label=f"Random guess ({y_true.mean():.3f})")
+    left.scatter(test["recall"], test["precision"], color="#c2410c", zorder=3, label="Chosen threshold")
+    left.set(xlabel="Recall (defaults caught)", ylabel="Precision", ylim=(0, 1.02),
+             title="Precision and recall on the test set")
+    left.legend(frameon=False)
+
+    top = list(importance.items())[:10][::-1]
+    right.barh([name for name, _ in top], [value for _, value in top], color="#1d4ed8")
+    right.set(xlabel="Drop in PR-AUC when the column is shuffled", title="Most important features")
+    for ax in (left, right):
+        ax.spines[["top", "right"]].set_visible(False)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
 
 
 def main(path):
@@ -143,10 +194,14 @@ def main(path):
         "pr_auc": average_precision_score(y_test, scores),
         "confusion_matrix": confusion_matrix(y_test, pred).tolist(),
     }
+    importance = feature_importance(final, X_test, y_test)
+    save_chart(y_test, scores, test, importance)
     report = {
         "rows": len(df), "default_rate": float(y.mean()), "best_model": best,
         "threshold": threshold, "features": X_train.columns.tolist(),
         "dropped_as_suspicious": suspicious, "cross_validation": cv_scores, "test": test,
+        "thresholds_by_cost": thresholds_by_cost(y_train, oof[best]),
+        "feature_importance": importance,
     }
     with open("metrics.json", "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
