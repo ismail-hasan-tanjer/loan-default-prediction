@@ -21,6 +21,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
     average_precision_score,
+    brier_score_loss,
     confusion_matrix,
     f1_score,
     precision_recall_curve,
@@ -47,6 +48,33 @@ PRICING = ["rate_of_interest", "Interest_rate_spread", "Upfront_charges"]
 PROXIES = ["dtir1", "co-applicant_credit_type"]
 # Identifiers, and personal attributes that should not drive a credit decision.
 NOT_FEATURES = ["ID", "year", "Gender", "age"]
+
+
+def make_features(df):
+    """Remove the target, leaking columns and personal attributes from raw loans."""
+    X = df.drop(columns=[TARGET, *TARGET_COPIES, *PRICING, *PROXIES, *NOT_FEATURES], errors="ignore")
+    # Income 0 is a placeholder (99.4% of those loans default), so treat it as missing.
+    X["income"] = X["income"].replace(0, np.nan)
+    text = X.select_dtypes(exclude=np.number).columns
+    return X.astype({c: object for c in text})
+
+
+def to_probability(scores, default_rate):
+    """Undo class weighting, which makes raw scores much higher than real default rates."""
+    odds = scores / np.clip(1 - scores, 1e-12, None) * default_rate / (1 - default_rate)
+    return odds / (1 + odds)
+
+
+def rates_by_group(y_true, flagged, groups):
+    """How often each group is flagged, and how often wrongly or rightly."""
+    table = pd.DataFrame({"y": np.asarray(y_true), "flagged": np.asarray(flagged),
+                          "group": np.asarray(groups)}).dropna()
+    return {str(name): {
+        "loans": len(g), "default_rate": float(g["y"].mean()),
+        "flagged": float(g["flagged"].mean()),
+        "defaults_caught": float(g.loc[g["y"] == 1, "flagged"].mean()),
+        "good_loans_flagged": float(g.loc[g["y"] == 0, "flagged"].mean()),
+    } for name, g in table.groupby("group")}
 
 
 def find_suspicious_columns(X, y, min_rows=300, max_rate=0.95):
@@ -139,11 +167,7 @@ def main(path):
         sys.exit(f"Only one class in {path} ({y.value_counts().to_dict()}). "
                  "Use the raw dataset, not the copy that went through dropna().")
 
-    X = df.drop(columns=[TARGET, *TARGET_COPIES, *PRICING, *PROXIES, *NOT_FEATURES], errors="ignore")
-    # Income 0 is a placeholder (99.4% of those loans default), so treat it as missing.
-    X["income"] = X["income"].replace(0, np.nan)
-    text = X.select_dtypes(exclude=np.number).columns
-    X = X.astype({c: object for c in text})
+    X = make_features(df)
 
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=0.2, stratify=y, random_state=SEED)
@@ -194,6 +218,17 @@ def main(path):
         "pr_auc": average_precision_score(y_test, scores),
         "confusion_matrix": confusion_matrix(y_test, pred).tolist(),
     }
+    default_rate = float(y_train.mean())
+    probability = to_probability(scores, default_rate)
+    bins = pd.qcut(probability, 10, labels=False, duplicates="drop")
+    calibration = {
+        "brier_raw_score": float(brier_score_loss(y_test, scores)),
+        "brier_probability": float(brier_score_loss(y_test, probability)),
+        "brier_always_average": float(brier_score_loss(y_test, np.full(len(y_test), default_rate))),
+        "deciles": [{"predicted": float(probability[bins == b].mean()),
+                     "actual": float(y_test[bins == b].mean())} for b in np.unique(bins)],
+    }
+    groups = {col: rates_by_group(y_test, pred, df.loc[X_test.index, col]) for col in ("Gender", "age")}
     importance = feature_importance(final, X_test, y_test)
     save_chart(y_test, scores, test, importance)
     report = {
@@ -201,11 +236,15 @@ def main(path):
         "threshold": threshold, "features": X_train.columns.tolist(),
         "dropped_as_suspicious": suspicious, "cross_validation": cv_scores, "test": test,
         "thresholds_by_cost": thresholds_by_cost(y_train, oof[best]),
-        "feature_importance": importance,
+        "feature_importance": importance, "calibration": calibration, "groups": groups,
     }
     with open("metrics.json", "w", encoding="utf-8") as f:
         json.dump(report, f, indent=2)
-    joblib.dump({"pipeline": final, "threshold": threshold}, "loan_default_model.joblib")
+    joblib.dump({"pipeline": final, "threshold": threshold, "default_rate": default_rate,
+                 "columns": X_train.columns.tolist()}, "loan_default_model.joblib")
+    # Test-set scores for the Power BI report.
+    pd.DataFrame({"ID": df.loc[X_test.index, "ID"], "default_probability": probability.round(4),
+                  "flagged": pred}).to_csv("test_scores.csv", index=False)
     print(f"\nBest model: {best}")
     print(json.dumps(test, indent=2))
 

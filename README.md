@@ -1,5 +1,7 @@
 # Loan Default Prediction
 
+[![tests](https://github.com/ismail-hasan-tanjer/loan-default-prediction/actions/workflows/tests.yml/badge.svg)](https://github.com/ismail-hasan-tanjer/loan-default-prediction/actions/workflows/tests.yml)
+
 Predicting which loans will default, using 148,670 loan records (24.6% defaults). The project covers data cleaning, finding and removing target leakage, comparing models, and a Power BI dashboard.
 
 ## Results
@@ -44,6 +46,23 @@ The right threshold depends on what each mistake costs. This table shows the che
 
 The results above use the threshold with the best F1, which is close to the 3x case.
 
+## Can the scores be read as probabilities?
+
+Not directly. Training gives defaults extra weight, which pushes raw scores far above real default rates. `train_model.py` corrects for this. After the correction, the riskiest tenth of test loans has a predicted default rate of 63% and an actual one of 67%; the safest tenth has 8.6% and 8.2%. The Brier score (lower is better) falls from 0.202 to 0.155, against 0.186 for always predicting the average rate.
+
+## Does it treat groups equally?
+
+No. `Gender` and `age` are not used by the model, yet good loans are not flagged equally often in every group:
+
+| Age | Good loans wrongly flagged | Actual default rate |
+|---|---|---|
+| 25-34 | 23.4% | 22.4% |
+| 45-54 | 25.7% | 23.8% |
+| 65-74 | 33.1% | 26.8% |
+| over 74 | 38.0% | 30.5% |
+
+By gender it ranges from 18.6% for joint applications to 25.7% for men, 28.4% for women and 37.6% where gender was not given. Leaving a column out does not make a model fair, because other columns carry part of the same information. This would need work before any real use. All groups are in `metrics.json`.
+
 ## Target leakage in this dataset
 
 An earlier version of this project reported an accuracy of 1.00. That result was wrong, for two reasons:
@@ -76,24 +95,41 @@ pip install -r requirements.txt
 python train_model.py path/to/Loan_Default.csv
 ```
 
-This writes `metrics.json`, `results.png` and `loan_default_model.joblib`. It takes about three minutes on a laptop.
+This writes `metrics.json`, `results.png`, `test_scores.csv` and `loan_default_model.joblib`. It takes about three minutes on a laptop.
+
+3. Score new loans, or run the tests:
+
+```sh
+python predict.py new_loans.csv scored.csv
+python -m unittest
+```
 
 ## Files
 
 | File | Contents |
 |---|---|
 | `train_model.py` | Preprocessing, leakage checks, model comparison and evaluation |
+| `predict.py` | Adds a default probability and a flag to new loans |
+| `export_dashboard.py` | Prepares the data behind the dashboard |
+| `test_project.py` | Unit tests, run on every push |
 | `Loan_Default_Model.ipynb` | Walkthrough of the leakage and the results |
 | `metrics.json`, `results.png` | Scores and chart from the latest run |
 | `1. ETL.ipynb` | Earlier Pandas, SQL and PySpark ETL practice; its model section is superseded |
-| `Loan Data Analysis (1).pbix` | Power BI dashboard |
+| `Loan Default Report.pbix` | Power BI report on all loans |
+| `Loan Data Analysis (1).pbix` | First dashboard, non-default loans only |
 | `Capstone_Project_1_ Loan Analysis & Prediction (1).docx` | Project report |
 
 ## Dashboard
 
-The dashboard uses the 98,187 loans left after rows with blanks were dropped, so it shows non-default loans only. Rebuilding it on the full dataset is a next step.
+`Loan Default Report.pbix` covers all 148,670 loans, including the defaults that the first dashboard left out.
 
-![Power BI Dashboard](https://github.com/ismail-hasan-tanjer/loan-default-prediction/blob/main/Capstone_Project_Loan_Default%20project_page-0001%20(2).jpg)
+![Portfolio page: default rate by income, age, region, loan type and purpose](dashboard_portfolio.jpg)
+
+![Model check page: predicted and actual default rates, and good loans wrongly flagged by age and gender](dashboard_model.jpg)
+
+To refresh it, run `python export_dashboard.py path/to/Loan_Default.csv` and set the `DataFile` parameter in Power BI to the full path of `dashboard_data.csv`.
+
+The first dashboard, `Loan Data Analysis (1).pbix`, used the 98,187 loans left after rows with blanks were dropped, so it shows non-default loans only.
 
 ## Limitations and next steps
 

@@ -119,5 +119,135 @@
     "Secured_by": 0.0,
     "business_or_commercial": -0.00018178356482803081,
     "open_credit": -0.00023863226792226745
+  },
+  "calibration": {
+    "brier_raw_score": 0.20197843253139056,
+    "brier_probability": 0.15490111042349966,
+    "brier_always_average": 0.18571334750563762,
+    "deciles": [
+      {
+        "predicted": 0.08566711858772942,
+        "actual": 0.08170813718897109
+      },
+      {
+        "predicted": 0.11507919407457957,
+        "actual": 0.10494450050454086
+      },
+      {
+        "predicted": 0.13621872318880074,
+        "actual": 0.13723511604439959
+      },
+      {
+        "predicted": 0.1578126581941351,
+        "actual": 0.15097511768661734
+      },
+      {
+        "predicted": 0.1802081871101928,
+        "actual": 0.18331651530440632
+      },
+      {
+        "predicted": 0.2078423765273641,
+        "actual": 0.20376597175521183
+      },
+      {
+        "predicted": 0.2486144931973621,
+        "actual": 0.2613521695257316
+      },
+      {
+        "predicted": 0.30061655849358165,
+        "actual": 0.2885973763874874
+      },
+      {
+        "predicted": 0.3670919680564778,
+        "actual": 0.38277833837874203
+      },
+      {
+        "predicted": 0.6315467128399934,
+        "actual": 0.6698049764626766
+      }
+    ]
+  },
+  "groups": {
+    "Gender": {
+      "Female": {
+        "loans": 5344,
+        "default_rate": 0.24550898203592814,
+        "flagged": 0.3658308383233533,
+        "defaults_caught": 0.6158536585365854,
+        "good_loans_flagged": 0.28447420634920634
+      },
+      "Joint": {
+        "loans": 8184,
+        "default_rate": 0.19257086999022482,
+        "flagged": 0.25061094819159335,
+        "defaults_caught": 0.5228426395939086,
+        "good_loans_flagged": 0.18568401937046006
+      },
+      "Male": {
+        "loans": 8562,
+        "default_rate": 0.26734407848633496,
+        "flagged": 0.3437281009110021,
+        "defaults_caught": 0.580602883355177,
+        "good_loans_flagged": 0.25729316116690576
+      },
+      "Sex Not Available": {
+        "loans": 7644,
+        "default_rate": 0.2813971742543171,
+        "flagged": 0.46153846153846156,
+        "defaults_caught": 0.6792189679218968,
+        "good_loans_flagged": 0.3762971054068815
+      }
+    },
+    "age": {
+      "25-34": {
+        "loans": 3727,
+        "default_rate": 0.2235041588408908,
+        "flagged": 0.30185135497719345,
+        "defaults_caught": 0.5378151260504201,
+        "good_loans_flagged": 0.23393227366966138
+      },
+      "35-44": {
+        "loans": 6623,
+        "default_rate": 0.2213498414615733,
+        "flagged": 0.2968443303638834,
+        "defaults_caught": 0.5402455661664393,
+        "good_loans_flagged": 0.22765173550513865
+      },
+      "45-54": {
+        "loans": 6975,
+        "default_rate": 0.23813620071684588,
+        "flagged": 0.3386379928315412,
+        "defaults_caught": 0.5984346779048766,
+        "good_loans_flagged": 0.2574331953330824
+      },
+      "55-64": {
+        "loans": 6446,
+        "default_rate": 0.2612472851380701,
+        "flagged": 0.37542662116040953,
+        "defaults_caught": 0.6264845605700713,
+        "good_loans_flagged": 0.2866442671146577
+      },
+      "65-74": {
+        "loans": 4235,
+        "default_rate": 0.26847697756788663,
+        "flagged": 0.4141676505312869,
+        "defaults_caught": 0.6402814423922604,
+        "good_loans_flagged": 0.33118140735958684
+      },
+      "<25": {
+        "loans": 254,
+        "default_rate": 0.2637795275590551,
+        "flagged": 0.46062992125984253,
+        "defaults_caught": 0.746268656716418,
+        "good_loans_flagged": 0.3582887700534759
+      },
+      ">74": {
+        "loans": 1430,
+        "default_rate": 0.3048951048951049,
+        "flagged": 0.4825174825174825,
+        "defaults_caught": 0.7155963302752294,
+        "good_loans_flagged": 0.38028169014084506
+      }
+    }
   }
 }

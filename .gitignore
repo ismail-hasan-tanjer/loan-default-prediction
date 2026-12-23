@@ -2,3 +2,6 @@ __pycache__/
 .ipynb_checkpoints/
 *.joblib
 Loan_Default_raw.csv
+test_scores.csv
+scored.csv
+dashboard_data.csv
