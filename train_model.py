@@ -141,7 +141,7 @@ def feature_importance(pipeline, X, y, rows=10_000):
     return {X.columns[i]: float(result.importances_mean[i]) for i in order}
 
 
-def save_chart(y_true, scores, test, importance, path="results.png"):
+def save_chart(y_true, scores, test, importance, path="images/results.png"):
     fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4.5), layout="constrained")
     precision, recall, _ = precision_recall_curve(y_true, scores)
     left.plot(recall, precision, color="#1d4ed8", label=f"Gradient Boosting (PR-AUC {test['pr_auc']:.3f})")

@@ -29,7 +29,7 @@ The baseline predicts "no default" for every loan. Its accuracy is higher, yet i
 
 Tuning did not help: four other learning rate and tree size settings scored within 0.001 of the default PR-AUC.
 
-![Precision-recall curve on the test set, and the ten most important features](results.png)
+![Precision-recall curve on the test set, and the ten most important features](images/results.png)
 
 Income and loan amount matter most. `Credit_Score` adds almost nothing, and its correlation with default is 0.004, which is hard to believe for real loans.
 
@@ -95,7 +95,7 @@ pip install -r requirements.txt
 python train_model.py path/to/Loan_Default.csv
 ```
 
-This writes `metrics.json`, `results.png`, `test_scores.csv` and `loan_default_model.joblib`. It takes about three minutes on a laptop.
+This writes `metrics.json`, `images/results.png`, `test_scores.csv` and `loan_default_model.joblib`. It takes about three minutes on a laptop.
 
 3. Score new loans, or run the tests:
 
@@ -112,24 +112,25 @@ python -m unittest
 | `predict.py` | Adds a default probability and a flag to new loans |
 | `export_dashboard.py` | Prepares the data behind the dashboard |
 | `test_project.py` | Unit tests, run on every push |
-| `Loan_Default_Model.ipynb` | Walkthrough of the leakage and the results |
-| `metrics.json`, `results.png` | Scores and chart from the latest run |
-| `1. ETL.ipynb` | Earlier Pandas, SQL and PySpark ETL practice; its model section is superseded |
-| `Loan Default Report.pbix` | Power BI report on all loans |
-| `Loan Data Analysis (1).pbix` | First dashboard, non-default loans only |
-| `Capstone_Project_1_ Loan Analysis & Prediction (1).docx` | Project report |
+| `notebooks/loan_default_model.ipynb` | Walkthrough of the leakage and the results |
+| `metrics.json`, `images/results.png` | Scores and chart from the latest run |
+| `notebooks/etl_practice.ipynb` | Earlier Pandas, SQL and PySpark ETL practice; its model section is superseded |
+| `reports/Loan Default Report.pbix` | Power BI report on all loans |
+| `reports/First Loan Report.pbix` | First dashboard, non-default loans only |
+| `reports/project_report.docx` | Project report |
+| `images/` | Charts and dashboard pictures |
 
 ## Dashboard
 
-`Loan Default Report.pbix` covers all 148,670 loans, including the defaults that the first dashboard left out.
+`reports/Loan Default Report.pbix` covers all 148,670 loans, including the defaults that the first dashboard left out.
 
-![Portfolio page: default rate by income, age, region, loan type and purpose](dashboard_portfolio.jpg)
+![Portfolio page: default rate by income, age, region, loan type and purpose](images/dashboard_portfolio.jpg)
 
-![Model check page: predicted and actual default rates, and good loans wrongly flagged by age and gender](dashboard_model.jpg)
+![Model check page: predicted and actual default rates, and good loans wrongly flagged by age and gender](images/dashboard_model.jpg)
 
 To refresh it, run `python export_dashboard.py path/to/Loan_Default.csv` and set the `DataFile` parameter in Power BI to the full path of `dashboard_data.csv`.
 
-The first dashboard, `Loan Data Analysis (1).pbix`, used the 98,187 loans left after rows with blanks were dropped, so it shows non-default loans only.
+The first dashboard, `reports/First Loan Report.pbix`, used the 98,187 loans left after rows with blanks were dropped, so it shows non-default loans only.
 
 ## Limitations and next steps
 
@@ -137,3 +138,7 @@ The first dashboard, `Loan Data Analysis (1).pbix`, used the 98,187 loans left a
 - At the chosen threshold, more than half of the flagged loans would not default. The table above shows the trade-off; the real costs would have to come from the lender.
 - All 993 loans with `Credit_Worthiness` l2, negative amortization and a 300-month term defaulted. That looks like an artifact of how the data was made, and it accounts for much of the near-perfect precision at the left of the curve. Without them, the test PR-AUC is 0.515 instead of 0.542.
 - Real-time scoring with Kafka and a Databricks pipeline are planned, not implemented.
+
+## License
+
+The code is under the [MIT License](LICENSE). The Kaggle data, and the reports made from it, keep the terms of the dataset.
